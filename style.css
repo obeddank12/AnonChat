@@ -104,7 +104,7 @@ header {
     background: var(--bg-color);
     padding: 10px 15px;
     border-radius: 8px;
-    max-width: 80%;
+    max-width: 85%;
     align-self: flex-start;
 }
 
@@ -114,6 +114,7 @@ header {
     margin-bottom: 5px;
     display: flex;
     justify-content: space-between;
+    gap: 15px;
 }
 
 .message .alias { font-weight: bold; color: var(--primary); }

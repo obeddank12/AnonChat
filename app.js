@@ -1,9 +1,8 @@
-// Import Firebase modules directly from the web for GitHub Pages compatibility
+// Import Firebase modules directly from the web
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// === 1. FIREBASE CONFIGURATION ===
-// Your specific project credentials
+// === 1. YOUR FIREBASE CONFIGURATION ===
 const firebaseConfig = {
   apiKey: "AIzaSyAX47eb7BorhInvw93vxOJCWEz51w47iXE",
   authDomain: "anonchat-f2018.firebaseapp.com",
@@ -15,13 +14,13 @@ const firebaseConfig = {
   measurementId: "G-WCPZJX4DW3"
 };
 
-// Initialize the Firebase App and Database connection
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const chatRef = ref(db, 'class_chat');
 
 // === 2. SETTINGS ===
-const CLASS_PASSWORD = "Class2026"; // Change this to whatever you want your class to use
+const CLASS_PASSWORD = "RGN9"; 
 const ALIASES = ["Phantom Medic", "Night Shift Ninja", "Sleepy Scrub", "Caffeine Drip", "Rogue Syringe", "Silent Stethoscope"];
 let myAlias = "";
 
@@ -39,15 +38,15 @@ const aliasDisplay = document.getElementById('user-alias-display');
 // === 4. LOGIN LOGIC ===
 loginBtn.addEventListener('click', () => {
     if (passwordInput.value === CLASS_PASSWORD) {
-        // Assign random alias so everyone remains anonymous
+        // Assign a random alias to ensure anonymity
         myAlias = ALIASES[Math.floor(Math.random() * ALIASES.length)] + " " + Math.floor(Math.random() * 999);
         aliasDisplay.textContent = `You are: ${myAlias}`;
         
-        // Hide login, show chat
+        // Switch from login screen to chat screen
         loginContainer.classList.add('hidden');
         chatContainer.classList.remove('hidden');
         
-        // Start fetching messages
+        // Start loading messages
         loadMessages();
     } else {
         errorMsg.classList.remove('hidden');
@@ -57,60 +56,52 @@ loginBtn.addEventListener('click', () => {
 // === 5. SENDING MESSAGES ===
 function sendMessage() {
     const text = messageInput.value.trim();
-    if (text === "") return; // Don't send empty messages
+    if (text === "") return; 
 
-    // Push the new message to your Firebase database
+    // Save message to Firebase
     push(chatRef, {
         alias: myAlias,
         text: text,
         timestamp: Date.now()
     });
 
-    // Clear the input box after sending
+    // Clear input field after sending
     messageInput.value = "";
 }
 
-// Send on button click or 'Enter' key
 sendBtn.addEventListener('click', sendMessage);
 messageInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') sendMessage();
 });
 
-// === 6. LOADING AND FILTERING MESSAGES ===
+// === 6. LOADING MESSAGES ===
 function loadMessages() {
-    // This listens for any new data in the database in real-time
     onValue(chatRef, (snapshot) => {
-        messagesDiv.innerHTML = ""; // Clear current messages
+        messagesDiv.innerHTML = ""; // Clear screen to prevent duplicates
         const data = snapshot.val();
         
         if (!data) return;
 
-        const now = Date.now();
-        const fortyEightHours = 48 * 60 * 60 * 1000; // 48 hours in milliseconds
-
-        // Loop through all messages in the database
+        // Display all messages permanently
         Object.values(data).forEach(msg => {
-            // Only render the message if it is less than 48 hours old
-            if (now - msg.timestamp <= fortyEightHours) {
-                const msgEl = document.createElement('div');
-                msgEl.classList.add('message');
-                
-                // Format the timestamp into a readable time (e.g., 10:30 AM)
-                const date = new Date(msg.timestamp);
-                const timeString = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const msgEl = document.createElement('div');
+            msgEl.classList.add('message');
+            
+            // Convert timestamp to readable time
+            const date = new Date(msg.timestamp);
+            const timeString = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
-                msgEl.innerHTML = `
-                    <div class="meta">
-                        <span class="alias">${msg.alias}</span>
-                        <span class="time">${timeString}</span>
-                    </div>
-                    <div class="text">${msg.text}</div>
-                `;
-                messagesDiv.appendChild(msgEl);
-            }
+            msgEl.innerHTML = `
+                <div class="meta">
+                    <span class="alias">${msg.alias}</span>
+                    <span class="time">${timeString}</span>
+                </div>
+                <div class="text">${msg.text}</div>
+            `;
+            messagesDiv.appendChild(msgEl);
         });
         
-        // Auto-scroll to the newest message at the bottom
+        // Automatically scroll to the newest message at the bottom
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     });
 }
